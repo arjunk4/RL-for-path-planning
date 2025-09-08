@@ -1,0 +1,64 @@
+
+1. self.action_space = spaces.Box(low=-1.0, high=1.0, shape=(2,), dtype=np.float32) what do all these arguments mean
+
+2. self.observation_space = spaces.Box(low=-np.inf, high=np.inf, shape=(4,),dtype=np.float32) why setting it to infinity
+3. whats the purpose of the reset function
+4. self.prev_distance = np.linalg.norm(self.position - self.target) why is previous distance included in the reset function
+5. what is concatenate function return np.concatenate([self.position, self.velocity])
+6. whats the purpose of the step funciotn:
+    a. Checks if the episode is done or not, if not then continues
+    b. ensures uniform thrust throughout the episode, and does not get too small
+    c. avoids obstacles using repulsion forces, in the process it computes a direction to move away from the obstacle
+    d. adds the repulsion force to the action?? (cuz we just take the action as directly equal to the total repulsion force, in magnitude and direction, so its not actually a 'force')
+    e. updates the velocity and position vectors after the action is computed to move away from the obstacle
+    f. ensures that the position and action vectors stay within prescribed bounds by using the clip function
+    g. checks the episode for a case of collision, and then adds an action to push back from the obstacle after collision
+    h. ensures that the reward gets updated for all its actions, by classifying its actions into certain types and giving a specific reward for each type of action
+    i. checks the episode for if the goal is reached, or the max no of steps has been surpassed, and stops the episodes there and then
+7. what does this mean: return self._get_obs(), 0.0, True, {}
+8. what is the clip function: action = np.clip(action, self.action_space.low, self.action_space.high)
+9. is the action only a velocity control input? YES
+10. super(AUVEnvironment, self).__init__() what is this?
+11. what are the basic functions in gym and spaces?
+12.  if dist_to_target < 0.5: why 0.5?
+13. whats the definition of the word render?
+14. def render(self, mode='human'):
+        pass  # Can be extended with matplotlib or pygame what does this mean?
+15. from stable_baselines3 import SAC
+from stable_baselines3.common.callbacks import CheckpointCallback
+from auv_env import AUVEnvironment what are the basic functions in these libraries?
+16. algo for 'train':
+    create environment
+    define model and model policy --- what is mlppolicy, what is that filename?? ##important
+    create a checkpoint callback --- whats the meaning?
+    train the model --- model.learn(
+        total_timesteps=10000,
+        callback=checkpoint_callback
+    ) learn the basic syntax and process of model.learn
+save the model
+18. for ox, oy, radius in self.obstacles: does it consider (ox,oy,radius) as a tuple?? YES
+19. if dist < radius + repulsion_threshold:
+                direction_away = self.position - obstacle_pos (= -(direction_towards) )
+                direction_away /= (np.linalg.norm(direction_away) + 1e-6)
+                strength = repulsion_scale * (1.0 / (dist - radius + 1e-3))
+                repulsion_force += strength * direction_away (magnitude * direction)
+21. How does the reward update in real time, when theres only an update for it at the end of the step function?
+22. to_target = self.target - self.position
+        to_target_norm = to_target / (np.linalg.norm(to_target) + 1e-8)
+        velocity_norm = self.velocity / (np.linalg.norm(self.velocity) + 1e-8)
+        reward += 2.0 * np.dot(to_target_norm, velocity_norm) what does this signify?
+    4 types of rewards: For progress made (proportional to decrease in distance to     target), for if direction of velocity is towards the goal (proportional to dot product bw velocity vector and target norm), -ve reward given for each timestep passed and -ve reward given proportional to the speed (telling the agent to go slower)
+23. model_path="auv_sac_model.zip" -- what does this file contain? why is it needed?
+24. whats the use of enumerate in general? what datatypes and datastructures does it work on?
+25. hasattr(env, "target"): ---- ???\
+26. model = SAC.load(model_path)--- check basic working of sac.load and syntax
+27. import argparse
+from train import train
+from evaluate import evaluate --- what is argparse for in general? what are the basic functions in argparse that are used in general? i never knew that we have to import functions from function files???
+28. if __name__ == "__main__":
+    main() didnt know we have to use this in python, thought its only for c?
+
+
+
+
+
